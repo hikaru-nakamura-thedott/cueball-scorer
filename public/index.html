@@ -551,39 +551,7 @@
 
         // --- Initialization ---
         async function initApp() {
-            // Setup Firebase
-            if (Object.keys(firebaseConfig).length > 0) {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-
-                const customToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-                // 認証状態の変更を監視し、確実にユーザーを取得してからデータの読み込みを行う
-                onAuthStateChanged(auth, async (currentUser) => {
-                    if (currentUser) {
-                        user = currentUser;
-                        await loadTargetScore();
-                        // 履歴タブが開かれていれば履歴も再読み込み
-                        if (document.getElementById('view-list').classList.contains('active')) {
-                            loadHistory();
-                        }
-                    } else {
-                        // 未ログイン時は匿名ログイン
-                        try {
-                            if (customToken) {
-                                await signInWithCustomToken(auth, customToken);
-                            } else {
-                                await signInAnonymously(auth);
-                            }
-                        } catch(e) {
-                            console.error("ログインエラー:", e);
-                        }
-                    }
-                });
-            }
-
-            // Bind Event Listeners
+            // 1. フリーズ防止：Firebaseの通信より先に、画面のUI構築とボタンの設定を確実に行う
             document.getElementById('tab-game').addEventListener('click', () => switchView('game'));
             document.getElementById('tab-list').addEventListener('click', () => switchView('list'));
 
@@ -610,6 +578,36 @@
             createPinButtons();
             createBoard();
             render();
+            // 2. Firebaseの初期化と認証を後から行う
+            try {
+                // 設定情報が存在する場合のみFirebaseを起動
+                if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    const customToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+                    // 正しい認証フロー：コールバックを使わず、直接 await して確実にログインを待つ
+                    if (customToken) {
+                        await signInWithCustomToken(auth, customToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    user = auth.currentUser;
+
+                    // ログイン成功後にデータを読み込む
+                    if (user) {
+                        await loadTargetScore();
+                        if (document.getElementById('view-list').classList.contains('active')) {
+                            loadHistory();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Firebase Initialization Error:", e);
+                // エラー時は処理を中断せず、ローカルモードとして動作を継続します
+            }
         }
 
         async function loadTargetScore() {
