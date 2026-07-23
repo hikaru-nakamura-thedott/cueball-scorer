@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bowlards Scorer</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <style>
         :root {
             --primary-color: #2c3e50;
@@ -403,6 +404,33 @@
             gap: 10px;
         }
 
+        /* --- クラスバッジの共通スタイル --- */
+        .class-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            background-color: #95a5a6; /* デフォルト色 */
+            border-radius: 12px;       /* 角丸にしてカプセル化 */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 0.5px;
+            width: 2.5em;
+            text-align: center;
+        }
+
+        /* --- クラスごとの色定義 --- */
+        .badge-s   { background: linear-gradient(135deg, #f1c40f, #f39c12); color: #000; } /* プロ/S: ゴールド */
+        .badge-aaa { background-color: #e74c3c; } /* 赤 */
+        .badge-aa  { background-color: #e67e22; } /* オレンジ */
+        .badge-a   { background-color: #2ecc71; } /* 緑 */
+        .badge-bbb { background-color: #3498db; } /* 青 */
+        .badge-bb  { background-color: #2980b9; } /* 濃い青 */
+        .badge-b   { background-color: #9b59b6; } /* 紫 */
+        .badge-ccc { background-color: #7f8c8d; } /* グレー */
+        .badge-cc  { background-color: #95a5a6; }
+        .badge-c   { background-color: #bdc3c7; color: #333; }
+
         /* レスポンシブ (スマホ) */
         @media (max-width: 600px) {
             .scoreboard {
@@ -422,11 +450,11 @@
 </head>
 <body>
 
-    <h1>ボーラード スコアカード</h1>
+    <h1>Bowlards Scorer</h1>
 
     <!-- ナビゲーション -->
     <div class="nav-tabs">
-        <button id="tab-game" class="nav-btn active">スコア入力</button>
+        <button id="tab-game" class="nav-btn active">Score Sheet</button>
         <button id="tab-list" class="nav-btn">履歴一覧</button>
     </div>
 
@@ -459,15 +487,16 @@
     <div id="view-list" class="view-section">
         <div class="summary-dashboard">
             <div class="target-setting">
-                <label for="input-target-score">目標スコア:</label>
+                <label for="input-target-score">Target Score:</label>
                 <input type="number" id="input-target-score" value="150" step="10">
-                <button id="btn-save-target" class="btn-small btn-edit">設定保存</button>
+                <button id="btn-save-target" class="btn-small btn-edit" title="保存" style="display: inline-flex; align-items: center; justify-content: center;">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
+                </button>
             </div>
             <div class="avg-stats">
                 <div class="avg-title">AVG</div>
                 <div class="avg-metrics">
-                    <div>SCORE: <span id="avg-score">0</span> (<span id="avg-class" style="color:var(--accent-color);">C</span>)</div>
-                    <div>SHOOT: <span id="avg-rate">0.0%</span></div>
+                    <div>SCORE: <span id="avg-score">0</span> <span id="avg-class" style="color:var(--accent-color);">C</span>　　　SHOOT: <span id="avg-rate">0.0%</span></div>
                 </div>
             </div>
         </div>
@@ -507,8 +536,8 @@
         <div class="modal-content">
             <h2>ゲーム終了！</h2>
             <div class="modal-score-display">
-                <p>最終スコア: <span id="modal-final-score" style="color:var(--accent-color); font-size:1.5em;">0</span></p>
-                <p>クラス: <span id="modal-final-class" style="color:var(--primary-color);">C</span></p>
+                <p>SCORE: <span id="modal-final-score" style="color:var(--accent-color); font-size:1.5em;">0</span></p>
+                <p>CLASS: <span id="modal-final-class" style="color:var(--primary-color);">C</span></p>
                 <p>SHOOT: <span id="modal-shoot-rate" style="color:var(--success-color);">0.0%</span></p>
                 <p>HIGHRUN: <span id="modal-highrun" style="color:var(--primary-color);">0</span></p>
             </div>
@@ -750,7 +779,7 @@
                     isGameFinished = true;
                     document.getElementById('modal-final-score').textContent = finalScore;
                     document.getElementById('modal-shoot-rate').textContent = shootRateData.rate + "%";
-                    document.getElementById('modal-final-class').textContent = finalClass;
+                    document.getElementById('modal-final-class').innerHTML = getClassBadgeHtml(finalClass);
                     document.getElementById('modal-highrun').textContent = highRun;
                     openModal('modal-gameover');
                 }
@@ -861,7 +890,7 @@
             return calcRunningScores(frames);
         }
 
-        // ボーラードのシュート率計算
+        // ボウラードのシュート率計算
         function calculateShootRate() {
             let hits = 0;
             let misses = 0;
@@ -1105,15 +1134,17 @@
                             <div class="history-metrics">
                                 <div class="metric" style="color:var(--success-color);" title="Shoot Rate">SHOOT: ${game.shootRate || 0}%</div>
                                 <div class="metric" title="High Run">HIGHRUN: ${game.highRun || 0}</div>
-                                <div class="metric" style="color:var(--accent-color);" title="Class">CLASS: ${game.playerClass || getClassName(game.totalScore)}</div>
+                                <div class="metric" title="Class" style="display:flex; align-items:center; gap:5px;">${getClassBadgeHtml(game.playerClass || getClassName(game.totalScore))}</div>
+                                <button class="btn-small btn-edit" onclick="editGame('${game.id}')" title="編集" style="display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px;">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
+                                </button>
+                                <button class="btn-small btn-delete" onclick="confirmDelete('${game.id}')" title="削除" style="display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px;">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                                </button>
                             </div>
                         </div>
                         <div class="history-scoreboard-container">
                             ${scoreboardHtml}
-                        </div>
-                        <div class="history-actions">
-                            <button class="btn-small btn-edit" onclick="editGame('${game.id}')">編集</button>
-                            <button class="btn-small btn-delete" onclick="confirmDelete('${game.id}')">削除</button>
                         </div>
                     `;
                     container.appendChild(card);
@@ -1152,7 +1183,7 @@
 
             document.getElementById('avg-score').textContent = avgScore;
             document.getElementById('avg-rate').textContent = avgRate + '%';
-            document.getElementById('avg-class').textContent = avgClass;
+            document.getElementById('avg-class').innerHTML = getClassBadgeHtml(avgClass);
         }
 
         function editGame(id) {
@@ -1251,6 +1282,15 @@
             }
             html += '</div>';
             return html;
+        }
+
+        // クラス名に応じたCSSクラスを返す関数
+        function getClassBadgeHtml(className) {
+            if (!className || className === '-') return '<span class="class-badge badge-c">-</span>';
+
+            // クラス名から色の判定キーを取得 (例: "AAA" -> "aaa", "C" -> "c")
+            const key = className.toLowerCase().split('(')[0].trim();
+            return `<span class="class-badge badge-${key}">${className}</span>`;
         }
 
         // 起動
