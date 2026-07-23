@@ -242,7 +242,7 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 3px;
         }
 
         .history-card.is-warning {
@@ -273,8 +273,10 @@
         }
 
         .metric {
-            font-size: 1.2em;
-            font-weight: bold;
+            display:flex;
+            align-items:center;
+            gap:5px;
+            white-space: nowrap;
             color: var(--primary-color);
         }
 
@@ -291,18 +293,18 @@
         .history-actions {
             display: flex;
             gap: 10px;
-            margin-top: 5px;
             justify-content: flex-end;
         }
 
         .btn-small {
-            padding: 6px 15px;
             font-size: 0.9em;
             border: none;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
             color: white;
+            display: flex;
+            align-items: center;
         }
         .btn-edit { background-color: var(--accent-color); }
         .btn-delete { background-color: var(--danger-color); }
@@ -401,13 +403,13 @@
         .modal-actions {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 5px;
         }
 
         /* --- クラスバッジの共通スタイル --- */
         .class-badge {
             display: inline-block;
-            padding: 3px 10px;
+            padding: 3px 3px;
             font-size: 0.85em;
             font-weight: bold;
             color: white;
@@ -415,7 +417,7 @@
             border-radius: 12px;       /* 角丸にしてカプセル化 */
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             letter-spacing: 0.5px;
-            width: 2.5em;
+            width: 3em;
             text-align: center;
         }
 
@@ -433,9 +435,51 @@
 
         /* レスポンシブ (スマホ) */
         @media (max-width: 600px) {
-            .scoreboard {
-                grid-template-columns: repeat(5, 1fr);
+            .history-date {
+                font-size: 0.5em; /* スマホ向け適正サイズ */
             }
+
+            .metric {
+                font-size: 0.5em; /* スマホ向けにさらに少し縮小 */
+            }
+
+            .metric .class-badge{
+                width: 4em;
+            }
+
+            .history-metrics {
+                gap: 10px; /* 余白を詰める */
+            }
+
+            .history-actions {
+                gap: 6px;
+            }
+
+            .btn-small .material-symbols-outlined {
+                font-size: 16px !important;
+            }
+
+            /* 履歴画面のスコアシートを縮小して1行で収める */
+            .history-scoreboard-container .scoreboard {
+                grid-template-columns: repeat(10, 1fr) !important;
+                font-size: 0.7em;
+            }
+            .history-scoreboard-container .frame-header {
+                padding: 2px 0;
+                font-size: 0.75em;
+            }
+            .history-scoreboard-container .shots {
+                height: 22px;
+            }
+            .history-scoreboard-container .shot {
+                font-size: 0.85em;
+            }
+            .history-scoreboard-container .score {
+                height: 25px;
+                font-size: 0.9em;
+            }
+
+            /* コントロールボタン群のサイズ調整 */
             .frame-10 .shot { font-size: 0.9em; }
             .pin-btn {
                 width: calc(25% - 8px);
@@ -452,7 +496,7 @@
     <!-- ナビゲーション -->
     <div class="nav-tabs">
         <button id="tab-game" class="nav-btn active">Score Sheet</button>
-        <button id="tab-list" class="nav-btn">履歴一覧</button>
+        <button id="tab-list" class="nav-btn">History</button>
     </div>
 
     <!-- ゲーム入力画面 -->
@@ -474,7 +518,7 @@
             </div>
 
             <div class="action-buttons">
-                <button id="btn-undo" class="action-btn btn-undo">⟲ 1手戻る</button>
+                <button id="btn-undo" class="action-btn btn-undo">⟲ 戻る</button>
                 <button id="btn-reset" class="action-btn btn-reset">✖ リセット</button>
             </div>
         </div>
@@ -507,11 +551,10 @@
     <!-- 削除確認モーダル -->
     <div id="modal-delete" class="modal-overlay">
         <div class="modal-content">
-            <h2>削除の確認</h2>
-            <p>このスコアデータを削除してもよろしいですか？</p>
+            <h2>このスコアデータを削除してもよろしいですか？</h2>
             <div class="modal-actions" style="flex-direction: row; margin-top: 20px;">
-                <button id="btn-cancel-delete" class="action-btn" style="background:#95a5a6;">キャンセル</button>
-                <button id="btn-confirm-delete" class="action-btn btn-reset">削除する</button>
+                <button id="btn-cancel-delete" class="action-btn" style="background:#95a5a6;">Cancel</button>
+                <button id="btn-confirm-delete" class="action-btn btn-reset">削除</button>
             </div>
         </div>
     </div>
@@ -519,11 +562,11 @@
     <!-- リセット確認モーダル -->
     <div id="modal-reset" class="modal-overlay">
         <div class="modal-content">
-            <h2>リセットの確認</h2>
-            <p>入力中のスコアはすべて失われます。<br>本当にリセットしますか？</p>
+            <h2>本当にResetしますか？</h2>
+            <p>入力中のスコアはすべて失われます。</p>
             <div class="modal-actions" style="flex-direction: row; margin-top: 20px; gap: 10px;">
-                <button id="btn-confirm-reset" class="action-btn btn-reset">リセット実行</button>
-                <button id="btn-cancel-reset" class="action-btn" style="background:#95a5a6;">キャンセル</button>
+                <button id="btn-confirm-reset" class="action-btn btn-reset">Reset</button>
+                <button id="btn-cancel-reset" class="action-btn" style="background:#95a5a6;">Cancel</button>
             </div>
         </div>
     </div>
@@ -540,7 +583,7 @@
             </div>
             <div class="modal-actions">
                 <button id="btn-save-new" class="action-btn btn-primary">次のゲーム</button>
-                <button id="btn-save-list" class="action-btn" style="background:var(--secondary-color);">履歴一覧</button>
+                <button id="btn-save-list" class="action-btn" style="background:var(--secondary-color);">履歴へ</button>
             </div>
         </div>
     </div>
@@ -1125,19 +1168,19 @@
                     card.className = cardClass;
                     card.innerHTML = `
                         <div class="history-header">
-                            <div class="history-info">
-                                <span class="history-date">${dateStr}</span>
-                            </div>
+                            <span class="history-date">${dateStr}</span>
                             <div class="history-metrics">
                                 <div class="metric" style="color:var(--success-color);" title="Shoot Rate">SHOOT: ${game.shootRate || 0}%</div>
                                 <div class="metric" title="High Run">HIGHRUN: ${game.highRun || 0}</div>
-                                <div class="metric" title="Class" style="display:flex; align-items:center; gap:5px;">${getClassBadgeHtml(game.playerClass || getClassName(game.totalScore))}</div>
-                                <button class="btn-small btn-edit" onclick="editGame('${game.id}')" title="編集" style="display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px;">
-                                    <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
-                                </button>
-                                <button class="btn-small btn-delete" onclick="confirmDelete('${game.id}')" title="削除" style="display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px;">
-                                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
-                                </button>
+                                <div class="metric" title="Class">${getClassBadgeHtml(game.playerClass || getClassName(game.totalScore))}</div>
+                                <div class="history-actions">
+                                    <button class="btn-small btn-edit" onclick="editGame('${game.id}')" title="編集">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </button>
+                                    <button class="btn-small btn-delete" onclick="confirmDelete('${game.id}')" title="削除">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="history-scoreboard-container">
