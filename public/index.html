@@ -159,13 +159,6 @@
             max-width: 500px;
         }
 
-        .input-message {
-            font-size: 1.1em;
-            margin-bottom: 15px;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
         .buttons-grid {
             display: flex;
             flex-wrap: wrap;
@@ -374,7 +367,6 @@
         }
         .modal-overlay.active { display: flex; }
 
-        /* ゲーム終了モーダルはスコアと被らないように下部に表示 */
         #modal-gameover {
             align-items: flex-end;
             padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -441,8 +433,8 @@
     <!-- ゲーム入力画面 -->
     <div id="view-game" class="view-section active">
         <div class="stats-display-top">
-            <span id="display-rate">シュート率: 0.0%</span>
-            <span id="display-highrun">ハイラン: 0</span>
+            <span id="display-rate">SHOOT: 0.0%</span>
+            <span id="display-highrun">HIGHRUN: 0</span>
         </div>
 
         <div class="scoreboard-container">
@@ -452,8 +444,6 @@
         </div>
 
         <div class="controls-container">
-            <div class="input-message" id="input-message">1フレーム目 - 1球目</div>
-
             <div class="buttons-grid" id="pin-buttons">
                 <!-- JavaScriptで生成 -->
             </div>
@@ -471,7 +461,7 @@
             <div class="target-setting">
                 <label for="input-target-score">目標スコア:</label>
                 <input type="number" id="input-target-score" value="150" step="10">
-                <button id="btn-save-target" class="btn-small btn-edit">保存</button>
+                <button id="btn-save-target" class="btn-small btn-edit">設定保存</button>
             </div>
             <div class="avg-stats">
                 <div class="avg-title">AVG</div>
@@ -519,8 +509,8 @@
             <div class="modal-score-display">
                 <p>最終スコア: <span id="modal-final-score" style="color:var(--accent-color); font-size:1.5em;">0</span></p>
                 <p>クラス: <span id="modal-final-class" style="color:var(--primary-color);">C</span></p>
-                <p>シュート率: <span id="modal-shoot-rate" style="color:var(--success-color);">0.0%</span></p>
-                <p>ハイラン: <span id="modal-highrun" style="color:var(--primary-color);">0</span></p>
+                <p>SHOOT: <span id="modal-shoot-rate" style="color:var(--success-color);">0.0%</span></p>
+                <p>HIGHRUN: <span id="modal-highrun" style="color:var(--primary-color);">0</span></p>
             </div>
             <div class="modal-actions">
                 <button id="btn-save-new" class="action-btn btn-primary">次のゲーム</button>
@@ -732,18 +722,14 @@
             }
 
             // Update Header Stats
-            document.getElementById('display-rate').textContent = `シュート率: ${shootRateData.rate}%`;
-            document.getElementById('display-highrun').textContent = `ハイラン: ${highRun}`;
+            document.getElementById('display-rate').textContent = `SHOOT: ${shootRateData.rate}%`;
+            document.getElementById('display-highrun').textContent = `HIGHRUN: ${highRun}`;
 
             updateInputArea(currentTotal, shootRateData, currentClass, highRun);
         }
 
         function updateInputArea(finalScore, shootRateData, finalClass, highRun) {
-            const msg = document.getElementById('input-message');
-
             if (currentFrame >= 10 || isGameFinished) {
-                msg.textContent = "ゲーム終了！";
-
                 // 全ボタンを非活性化
                 for (let i = 0; i <= 10; i++) {
                     const btn = document.getElementById(`pin-btn-${i}`);
@@ -763,7 +749,6 @@
             }
 
             const currentRolls = frames[currentFrame];
-            msg.textContent = `${currentFrame + 1}フレーム目 - ${currentRolls.length + 1}球目`;
 
             // 倒せるピンの最大数を計算
             let maxPins = 10;
@@ -912,7 +897,7 @@
         }
 
         function getClassName(score) {
-            if (score >= 250) return "S(プロ)";
+            if (score >= 250) return "S";
             if (score >= 230) return "AAA";
             if (score >= 210) return "AA";
             if (score >= 180) return "A";
@@ -921,7 +906,7 @@
             if (score >= 90) return "B";
             if (score >= 60) return "CCC";
             if (score >= 30) return "CC";
-            return "C(ビギナー)";
+            return "C";
         }
 
         function calculateHighRun(framesArray) {
@@ -975,12 +960,16 @@
             if (!rolls || rolls.length <= sIdx) return '';
             const p = rolls[sIdx];
             const g = p === 0 ? '-' : p;
+
+            // 1〜9フレーム目：ストライク時に 1球目 '>' 2球目 '<' を表示
             if (fIdx < 9) {
-                if (sIdx === 0 && p === 10) return '';
-                if (sIdx === 1 && rolls[0] === 10) return 'X';
+                if (rolls[0] === 10) {
+                    if (sIdx === 0) return 'x';
+                }
                 if (sIdx === 1 && rolls[0] + p === 10) return '/';
                 return g;
             } else {
+                // 10フレーム目は通常通り表示
                 if (sIdx === 0) return p === 10 ? 'X' : g;
                 if (sIdx === 1) {
                     if (rolls[0] === 10) return p === 10 ? 'X' : g;
