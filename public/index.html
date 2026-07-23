@@ -525,8 +525,7 @@
         import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // --- Firebase Configuration & Auth ---
-        // const appId = typeof __app_id !== 'undefined' ? __app_id : 'bowliard-app';
-        // const firebaseConfigStr = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        const appId = 'bowlards-scorer-app';
         const firebaseConfig = {
             apiKey: "AIzaSyDkwHSam9AYjgxXqmbzZa63KAr2eY5W_28",
             authDomain: "bowlards-scorer-a18b6.firebaseapp.com",
@@ -559,17 +558,29 @@
                 auth = getAuth(app);
 
                 const customToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-                try {
-                    if (customToken) {
-                        await signInWithCustomToken(auth, customToken);
+
+                // 認証状態の変更を監視し、確実にユーザーを取得してからデータの読み込みを行う
+                onAuthStateChanged(auth, async (currentUser) => {
+                    if (currentUser) {
+                        user = currentUser;
+                        await loadTargetScore();
+                        // 履歴タブが開かれていれば履歴も再読み込み
+                        if (document.getElementById('view-list').classList.contains('active')) {
+                            loadHistory();
+                        }
                     } else {
-                        await signInAnonymously(auth);
+                        // 未ログイン時は匿名ログイン
+                        try {
+                            if (customToken) {
+                                await signInWithCustomToken(auth, customToken);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch(e) {
+                            console.error("ログインエラー:", e);
+                        }
                     }
-                    user = auth.currentUser;
-                } catch(e) {
-                    console.error("Auth error:", e);
-                }
-                await loadTargetScore();
+                });
             }
 
             // Bind Event Listeners
@@ -1025,7 +1036,10 @@
                         inMemoryGames.push(gameData);
                     }
                 }
-
+            } catch (e) {
+                console.error("保存エラー: ", e);
+            } finally {
+                // エラーが発生した場合でも、画面のフリーズを防ぐために確実にリセットして閉じる
                 closeModal('modal-gameover');
                 resetGameData();
 
@@ -1034,9 +1048,6 @@
                 } else {
                     switchView('list');
                 }
-            } catch (e) {
-                console.error("保存エラー: ", e);
-                closeModal('modal-gameover');
             }
         }
 
