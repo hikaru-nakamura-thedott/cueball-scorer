@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bowlards Scorer</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --bg-color: #ecf0f1;
+            --text-color: #333;
+            --border-color: #bdc3c7;
+            --highlight-bg: #e8f6fc;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* ナビゲーションタブ */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: #d5dbdb;
+            color: var(--secondary-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* ビューコンテナ */
+        .view-section {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* スコアボード */
+        .scoreboard-container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 1px;
+            background-color: var(--border-color);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .frame {
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s;
+        }
+
+        .frame-header {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            padding: 5px 0;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .shots {
+            display: flex;
+            justify-content: flex-end;
+            height: 35px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .shot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-left: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        .shot:first-child { border-left: none; }
+
+        .score {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .active-frame { background-color: var(--highlight-bg); }
+        .active-frame .frame-header { background-color: var(--accent-color); }
+
+        /* スコアボード上のステータス表示 */
+        .stats-display-top {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* コントロールパネル */
+        .controls-container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .input-message {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .pin-btn {
+            background-color: white;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 1.4em;
+            width: calc(16.666% - 8px);
+            max-width: 55px;
+            height: 55px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            touch-action: manipulation;
+            transition: all 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .pin-btn:active:not(:disabled) {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .pin-btn:disabled {
+            background-color: var(--bg-color);
+            color: #a6b5c5;
+            border-color: #d5dbdb;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 10px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            touch-action: manipulation;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-undo { background-color: #f39c12; }
+        .btn-reset { background-color: var(--danger-color); }
+        .btn-primary { background-color: var(--success-color); }
+
+        /* 履歴リスト表示 */
+        .history-list {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-card.is-warning {
+            background-color: #fff5f5;
+            border: 2px solid var(--danger-color);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .history-metrics {
+            display: flex;
+            gap: 15px;
+        }
+
+        .metric {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .no-data {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 20px;
+        }
+
+        .history-scoreboard-container {
+            width: 100%;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+            justify-content: flex-end;
+        }
+
+        .btn-small {
+            padding: 6px 15px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+        }
+        .btn-edit { background-color: var(--accent-color); }
+        .btn-delete { background-color: var(--danger-color); }
+
+        .summary-dashboard {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+        }
+
+        .target-setting {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .target-setting input {
+            width: 80px;
+            padding: 5px;
+            font-size: 1.1em;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .avg-stats {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .avg-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            border-right: 2px solid var(--border-color);
+            padding-right: 15px;
+        }
+
+        .avg-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* モーダル */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+
+        /* ゲーム終了モーダルはスコアと被らないように下部に表示 */
+        #modal-gameover {
+            align-items: flex-end;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+
+        .modal-content {
+            background: white; padding: 25px; border-radius: 12px;
+            text-align: center; max-width: 90%; width: 320px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .modal-score-display {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .modal-score-display p {
+            margin: 5px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* レスポンシブ (スマホ) */
+        @media (max-width: 600px) {
+            .scoreboard {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .frame:nth-child(n+6) {
+                border-top: 2px solid var(--border-color);
+            }
+            .frame-10 .shot { font-size: 0.9em; }
+            .pin-btn {
+                width: calc(25% - 8px);
+                max-width: 65px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ボーラード スコアカード</h1>
+
+    <!-- ナビゲーション -->
+    <div class="nav-tabs">
+        <button id="tab-game" class="nav-btn active">スコア入力</button>
+        <button id="tab-list" class="nav-btn">履歴一覧</button>
+    </div>
+
+    <!-- ゲーム入力画面 -->
+    <div id="view-game" class="view-section active">
+        <div class="stats-display-top">
+            <span id="display-rate">シュート率: 0.0%</span>
+            <span id="display-highrun">ハイラン: 0</span>
+        </div>
+
+        <div class="scoreboard-container">
+            <div id="scoreboard" class="scoreboard">
+                <!-- JavaScriptで生成 -->
+            </div>
+        </div>
+
+        <div class="controls-container">
+            <div class="input-message" id="input-message">1フレーム目 - 1球目</div>
+
+            <div class="buttons-grid" id="pin-buttons">
+                <!-- JavaScriptで生成 -->
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-undo" class="action-btn btn-undo">⟲ 1手戻る</button>
+                <button id="btn-reset" class="action-btn btn-reset">✖ リセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 履歴一覧画面 -->
+    <div id="view-list" class="view-section">
+        <div class="summary-dashboard">
+            <div class="target-setting">
+                <label for="input-target-score">目標スコア:</label>
+                <input type="number" id="input-target-score" value="150" step="10">
+                <button id="btn-save-target" class="btn-small btn-edit">保存</button>
+            </div>
+            <div class="avg-stats">
+                <div class="avg-title">AVG</div>
+                <div class="avg-metrics">
+                    <div>SCORE: <span id="avg-score">0</span> (<span id="avg-class" style="color:var(--accent-color);">C</span>)</div>
+                    <div>SHOOT: <span id="avg-rate">0.0%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-list" id="history-list-container">
+            <!-- JavaScriptで生成 -->
+            <div class="no-data">読み込み中...</div>
+        </div>
+    </div>
+
+    <!-- 削除確認モーダル -->
+    <div id="modal-delete" class="modal-overlay">
+        <div class="modal-content">
+            <h2>削除の確認</h2>
+            <p>このスコアデータを削除してもよろしいですか？</p>
+            <div class="modal-actions" style="flex-direction: row; margin-top: 20px;">
+                <button id="btn-cancel-delete" class="action-btn" style="background:#95a5a6;">キャンセル</button>
+                <button id="btn-confirm-delete" class="action-btn btn-reset">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- リセット確認モーダル -->
+    <div id="modal-reset" class="modal-overlay">
+        <div class="modal-content">
+            <h2>リセットの確認</h2>
+            <p>入力中のスコアはすべて失われます。<br>本当にリセットしますか？</p>
+            <div class="modal-actions" style="flex-direction: row; margin-top: 20px; gap: 10px;">
+                <button id="btn-confirm-reset" class="action-btn btn-reset">リセット実行</button>
+                <button id="btn-cancel-reset" class="action-btn" style="background:#95a5a6;">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲーム終了・登録モーダル -->
+    <div id="modal-gameover" class="modal-overlay">
+        <div class="modal-content">
+            <h2>ゲーム終了！</h2>
+            <div class="modal-score-display">
+                <p>最終スコア: <span id="modal-final-score" style="color:var(--accent-color); font-size:1.5em;">0</span></p>
+                <p>クラス: <span id="modal-final-class" style="color:var(--primary-color);">C</span></p>
+                <p>シュート率: <span id="modal-shoot-rate" style="color:var(--success-color);">0.0%</span></p>
+                <p>ハイラン: <span id="modal-highrun" style="color:var(--primary-color);">0</span></p>
+            </div>
+            <div class="modal-actions">
+                <button id="btn-save-new" class="action-btn btn-primary">次のゲーム</button>
+                <button id="btn-save-list" class="action-btn" style="background:var(--secondary-color);">履歴一覧</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration & Auth ---
+        // const appId = typeof __app_id !== 'undefined' ? __app_id : 'bowliard-app';
+        // const firebaseConfigStr = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        const firebaseConfig = {
+            apiKey: "AIzaSyDkwHSam9AYjgxXqmbzZa63KAr2eY5W_28",
+            authDomain: "bowlards-scorer-a18b6.firebaseapp.com",
+            projectId: "bowlards-scorer-a18b6",
+            storageBucket: "bowlards-scorer-a18b6.firebasestorage.app",
+            messagingSenderId: "790236085684",
+            appId: "1:790236085684:web:2fe09c220c44fbd396c6e1"
+        };
+        try { firebaseConfig = JSON.parse(firebaseConfigStr); } catch(e) {}
+
+        let db, auth, user = null;
+        let inMemoryGames = []; // ローカル開発時のフォールバック用
+
+        // --- Game State ---
+        let frames = Array.from({length: 10}, () => []);
+        let currentFrame = 0; // 0-9
+        let isGameFinished = false;
+
+        let editingGameId = null;
+        let gameToDeleteId = null;
+        let targetScore = 150;
+        let cachedGamesList = [];
+
+        // --- Initialization ---
+        async function initApp() {
+            // Setup Firebase
+            if (Object.keys(firebaseConfig).length > 0) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                const customToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                try {
+                    if (customToken) {
+                        await signInWithCustomToken(auth, customToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    user = auth.currentUser;
+                } catch(e) {
+                    console.error("Auth error:", e);
+                }
+                await loadTargetScore();
+            }
+
+            // Bind Event Listeners
+            document.getElementById('tab-game').addEventListener('click', () => switchView('game'));
+            document.getElementById('tab-list').addEventListener('click', () => switchView('list'));
+
+            document.getElementById('btn-undo').addEventListener('click', undo);
+            document.getElementById('btn-reset').addEventListener('click', () => openModal('modal-reset'));
+
+            document.getElementById('btn-cancel-reset').addEventListener('click', () => closeModal('modal-reset'));
+            document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+                resetGameData();
+                closeModal('modal-reset');
+            });
+
+            document.getElementById('btn-cancel-delete').addEventListener('click', () => closeModal('modal-delete'));
+            document.getElementById('btn-confirm-delete').addEventListener('click', executeDelete);
+
+            document.getElementById('btn-save-new').addEventListener('click', () => saveScoreAndGo('game'));
+            document.getElementById('btn-save-list').addEventListener('click', () => saveScoreAndGo('list'));
+
+            document.getElementById('btn-save-target').addEventListener('click', saveTargetScore);
+
+            window.editGame = editGame;
+            window.confirmDelete = confirmDelete;
+
+            createPinButtons();
+            createBoard();
+            render();
+        }
+
+        async function loadTargetScore() {
+            if (user && db) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'target');
+                    const snap = await getDoc(docRef);
+                    if (snap.exists()) {
+                        targetScore = snap.data().value || 150;
+                        document.getElementById('input-target-score').value = targetScore;
+                    }
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        async function saveTargetScore() {
+            const inputVal = parseInt(document.getElementById('input-target-score').value, 10);
+            if (!isNaN(inputVal)) {
+                targetScore = inputVal;
+                if (user && db) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'target');
+                        await setDoc(docRef, { value: targetScore });
+                    } catch(e) { console.error(e); }
+                }
+                loadHistory(); // 設定が変わったら一覧を再読み込みして警告色などを更新
+            }
+        }
+
+        // --- View Navigation ---
+        function switchView(viewName) {
+            document.getElementById('view-game').classList.toggle('active', viewName === 'game');
+            document.getElementById('view-list').classList.toggle('active', viewName === 'list');
+            document.getElementById('tab-game').classList.toggle('active', viewName === 'game');
+            document.getElementById('tab-list').classList.toggle('active', viewName === 'list');
+
+            if (viewName === 'list') {
+                loadHistory();
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // --- Render UI ---
+        function createPinButtons() {
+            const container = document.getElementById('pin-buttons');
+            container.innerHTML = '';
+            for (let i = 0; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'pin-btn';
+                btn.id = `pin-btn-${i}`;
+                btn.textContent = i;
+                btn.addEventListener('click', () => handleShot(i));
+                container.appendChild(btn);
+            }
+        }
+
+        function createBoard() {
+            const board = document.getElementById('scoreboard');
+            board.innerHTML = '';
+
+            for (let i = 0; i < 10; i++) {
+                const frameDiv = document.createElement('div');
+                frameDiv.className = 'frame';
+                frameDiv.id = `frame-${i}`;
+
+                if (i === 9) frameDiv.classList.add('frame-10');
+
+                let shotsHtml = '';
+                if (i < 9) {
+                    shotsHtml = `<div class="shot" id="f${i}-s0"></div><div class="shot" id="f${i}-s1"></div>`;
+                } else {
+                    shotsHtml = `<div class="shot" id="f${i}-s0"></div><div class="shot" id="f${i}-s1"></div><div class="shot" id="f${i}-s2"></div>`;
+                }
+
+                frameDiv.innerHTML = `
+                    <div class="frame-header">${i + 1}</div>
+                    <div class="shots">${shotsHtml}</div>
+                    <div class="score" id="score-${i}"></div>
+                `;
+                board.appendChild(frameDiv);
+            }
+        }
+
+        function render() {
+            // Clear texts
+            for (let i = 0; i < 10; i++) {
+                document.getElementById(`score-${i}`).textContent = '';
+                document.getElementById(`f${i}-s0`).textContent = '';
+                document.getElementById(`f${i}-s1`).textContent = '';
+                if (i === 9) document.getElementById(`f9-s2`).textContent = '';
+                document.getElementById(`frame-${i}`).classList.remove('active-frame');
+            }
+
+            const scores = calculateScores();
+            const shootRateData = calculateShootRate();
+            const currentTotal = scores.length > 0 ? scores[scores.length - 1] : 0;
+            const currentClass = getClassName(currentTotal);
+            const highRun = calculateHighRun(frames);
+
+            // Highlight current frame
+            if (currentFrame < 10) {
+                document.getElementById(`frame-${currentFrame}`).classList.add('active-frame');
+            }
+
+            // Draw scores & marks
+            for (let i = 0; i < 10; i++) {
+                for (let s = 0; s < frames[i].length; s++) {
+                    const el = document.getElementById(`f${i}-s${s}`);
+                    if (el) el.textContent = getMark(i, s, frames[i]);
+                }
+                if (scores[i] !== undefined) {
+                    document.getElementById(`score-${i}`).textContent = scores[i];
+                }
+            }
+
+            // Update Header Stats
+            document.getElementById('display-rate').textContent = `シュート率: ${shootRateData.rate}%`;
+            document.getElementById('display-highrun').textContent = `ハイラン: ${highRun}`;
+
+            updateInputArea(currentTotal, shootRateData, currentClass, highRun);
+        }
+
+        function updateInputArea(finalScore, shootRateData, finalClass, highRun) {
+            const msg = document.getElementById('input-message');
+
+            if (currentFrame >= 10 || isGameFinished) {
+                msg.textContent = "ゲーム終了！";
+
+                // 全ボタンを非活性化
+                for (let i = 0; i <= 10; i++) {
+                    const btn = document.getElementById(`pin-btn-${i}`);
+                    if(btn) btn.disabled = true;
+                }
+
+                // 初回ゲーム終了時にモーダル表示
+                if (!isGameFinished) {
+                    isGameFinished = true;
+                    document.getElementById('modal-final-score').textContent = finalScore;
+                    document.getElementById('modal-shoot-rate').textContent = shootRateData.rate + "%";
+                    document.getElementById('modal-final-class').textContent = finalClass;
+                    document.getElementById('modal-highrun').textContent = highRun;
+                    openModal('modal-gameover');
+                }
+                return;
+            }
+
+            const currentRolls = frames[currentFrame];
+            msg.textContent = `${currentFrame + 1}フレーム目 - ${currentRolls.length + 1}球目`;
+
+            // 倒せるピンの最大数を計算
+            let maxPins = 10;
+            if (currentFrame < 9) {
+                if (currentRolls.length === 1) maxPins = 10 - currentRolls[0];
+            } else { // Frame 10
+                if (currentRolls.length === 1 && currentRolls[0] !== 10) {
+                    maxPins = 10 - currentRolls[0];
+                } else if (currentRolls.length === 2 && currentRolls[0] === 10 && currentRolls[1] !== 10) {
+                    maxPins = 10 - currentRolls[1];
+                }
+            }
+
+            // 打てないピン数のボタンは非活性化
+            for (let i = 0; i <= 10; i++) {
+                const btn = document.getElementById(`pin-btn-${i}`);
+                if (btn) {
+                    btn.disabled = i > maxPins;
+                }
+            }
+        }
+
+        // --- Game Logic ---
+        function handleShot(pins) {
+            if (currentFrame >= 10 || isGameFinished) return;
+            frames[currentFrame].push(pins);
+
+            if (currentFrame < 9) {
+                if (pins === 10 || frames[currentFrame].length === 2) {
+                    currentFrame++;
+                }
+            } else {
+                const f10 = frames[9];
+                if (f10.length === 3 || (f10.length === 2 && f10[0] + f10[1] < 10)) {
+                    currentFrame = 10;
+                }
+            }
+            render();
+        }
+
+        function undo() {
+            if (currentFrame === 0 && frames[0].length === 0) return;
+            isGameFinished = false; // 終了状態を解除
+
+            if (currentFrame === 10) currentFrame = 9;
+
+            if (frames[currentFrame].length > 0) {
+                frames[currentFrame].pop();
+            } else {
+                currentFrame--;
+                frames[currentFrame].pop();
+            }
+            render();
+        }
+
+        function resetGameData() {
+            frames = Array.from({length: 10}, () => []);
+            currentFrame = 0;
+            isGameFinished = false;
+            editingGameId = null;
+            render();
+        }
+
+        // --- Calculations ---
+        function calcRunningScores(framesArray) {
+            let runningScores = [];
+            let total = 0;
+            let rolls = framesArray.flat();
+            let rollIndex = 0;
+
+            for (let frame = 0; frame < 10; frame++) {
+                if (rollIndex >= rolls.length) break;
+
+                let isStrike = rolls[rollIndex] === 10;
+                let isSpare = !isStrike && rolls.length > rollIndex + 1 && (rolls[rollIndex] + rolls[rollIndex + 1] === 10);
+
+                if (isStrike) {
+                    if (rolls.length > rollIndex + 2) {
+                        total += 10 + rolls[rollIndex + 1] + rolls[rollIndex + 2];
+                        runningScores.push(total);
+                        rollIndex++;
+                    } else break;
+                } else if (isSpare) {
+                    if (rolls.length > rollIndex + 2) {
+                        total += 10 + rolls[rollIndex + 2];
+                        runningScores.push(total);
+                        rollIndex += 2;
+                    } else break;
+                } else {
+                    if (rolls.length > rollIndex + 1) {
+                        total += rolls[rollIndex] + rolls[rollIndex + 1];
+                        runningScores.push(total);
+                        rollIndex += 2;
+                    } else break;
+                }
+            }
+            return runningScores;
+        }
+
+        function calculateScores() {
+            return calcRunningScores(frames);
+        }
+
+        // ボーラードのシュート率計算
+        function calculateShootRate() {
+            let hits = 0;
+            let misses = 0;
+
+            for (let i = 0; i < 10; i++) {
+                const rolls = frames[i];
+                if (!rolls || rolls.length === 0) continue;
+
+                if (i < 9) {
+                    hits += rolls[0];
+                    if (rolls[0] < 10) misses++;
+
+                    if (rolls.length > 1) {
+                        hits += rolls[1];
+                        if (rolls[0] + rolls[1] < 10) misses++;
+                    }
+                } else {
+                    // 10フレーム目
+                    hits += rolls[0];
+                    if (rolls[0] < 10) misses++;
+
+                    if (rolls.length > 1) {
+                        hits += rolls[1];
+                        let max2 = (rolls[0] === 10) ? 10 : (10 - rolls[0]);
+                        if (rolls[1] < max2) misses++;
+                    }
+
+                    if (rolls.length > 2) {
+                        hits += rolls[2];
+                        let max3 = 10;
+                        if (rolls[0] === 10 && rolls[1] !== 10) {
+                            max3 = 10 - rolls[1];
+                        }
+                        if (rolls[2] < max3) misses++;
+                    }
+                }
+            }
+
+            const totalAttempts = hits + misses;
+            const rate = totalAttempts === 0 ? 0 : (hits / totalAttempts) * 100;
+            return { hits, misses, rate: rate.toFixed(1) };
+        }
+
+        function getClassName(score) {
+            if (score >= 250) return "S(プロ)";
+            if (score >= 230) return "AAA";
+            if (score >= 210) return "AA";
+            if (score >= 180) return "A";
+            if (score >= 150) return "BBB";
+            if (score >= 120) return "BB";
+            if (score >= 90) return "B";
+            if (score >= 60) return "CCC";
+            if (score >= 30) return "CC";
+            return "C(ビギナー)";
+        }
+
+        function calculateHighRun(framesArray) {
+            let maxRun = 0;
+            let currentRun = 0;
+
+            for (let i = 0; i < 10; i++) {
+                const rolls = framesArray[i];
+                if (!rolls || rolls.length === 0) continue;
+
+                if (i < 9) {
+                    if (rolls[0] === 10) {
+                        currentRun += 10; // ストライク継続
+                    } else {
+                        let run = currentRun + rolls[0];
+                        if (run > maxRun) maxRun = run;
+                        currentRun = 0; // ミスでリセット
+
+                        if (rolls.length > 1) {
+                            if (rolls[0] + rolls[1] === 10) {
+                                currentRun += rolls[1]; // スペア継続
+                            } else {
+                                let run2 = currentRun + rolls[1];
+                                if (run2 > maxRun) maxRun = run2;
+                                currentRun = 0;
+                            }
+                        }
+                    }
+                } else {
+                    // 10フレーム目
+                    let remainingPins = 10;
+                    for(let s = 0; s < rolls.length; s++) {
+                        const pins = rolls[s];
+                        if (pins === remainingPins) {
+                            currentRun += pins;
+                            remainingPins = 10; // リセット
+                        } else {
+                            let run = currentRun + pins;
+                            if (run > maxRun) maxRun = run;
+                            currentRun = 0;
+                            remainingPins -= pins;
+                        }
+                    }
+                }
+            }
+            if (currentRun > maxRun) maxRun = currentRun;
+            return maxRun;
+        }
+
+        function getMark(fIdx, sIdx, rolls) {
+            if (!rolls || rolls.length <= sIdx) return '';
+            const p = rolls[sIdx];
+            const g = p === 0 ? '-' : p;
+            if (fIdx < 9) {
+                if (sIdx === 0 && p === 10) return '';
+                if (sIdx === 1 && rolls[0] === 10) return 'X';
+                if (sIdx === 1 && rolls[0] + p === 10) return '/';
+                return g;
+            } else {
+                if (sIdx === 0) return p === 10 ? 'X' : g;
+                if (sIdx === 1) {
+                    if (rolls[0] === 10) return p === 10 ? 'X' : g;
+                    if (rolls[0] + p === 10) return '/';
+                    return g;
+                }
+                if (sIdx === 2) {
+                    if (rolls[1] === 10 || rolls[0] + rolls[1] === 10) return p === 10 ? 'X' : g;
+                    if (rolls[0] === 10 && rolls[1] + p === 10) return '/';
+                    return g;
+                }
+            }
+        }
+
+        // --- Firebase Saving and Loading ---
+        async function saveScoreAndGo(targetView) {
+            const scores = calculateScores();
+            const finalScore = scores.length > 0 ? scores[scores.length - 1] : 0;
+            const shootData = calculateShootRate();
+            const highRun = calculateHighRun(frames);
+            const playerClass = getClassName(finalScore);
+
+            const gameData = {
+                frames: JSON.stringify(frames),
+                totalScore: finalScore,
+                shootRate: shootData.rate,
+                hits: shootData.hits,
+                misses: shootData.misses,
+                highRun: highRun,
+                playerClass: playerClass,
+                updatedAt: new Date().getTime()
+            };
+
+            try {
+                if (user && db) {
+                    if (editingGameId) {
+                        // 更新
+                        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'games', editingGameId);
+                        await updateDoc(docRef, gameData);
+                    } else {
+                        // 新規保存
+                        gameData.createdAt = new Date().getTime();
+                        const gamesRef = collection(db, 'artifacts', appId, 'users', user.uid, 'games');
+                        await addDoc(gamesRef, gameData);
+                    }
+                } else {
+                    if (editingGameId) {
+                        const idx = inMemoryGames.findIndex(g => g.id === editingGameId);
+                        if(idx !== -1) Object.assign(inMemoryGames[idx], gameData);
+                    } else {
+                        gameData.id = 'local-' + Date.now();
+                        gameData.createdAt = new Date().getTime();
+                        inMemoryGames.push(gameData);
+                    }
+                }
+
+                closeModal('modal-gameover');
+                resetGameData();
+
+                if (targetView === 'game') {
+                    switchView('game');
+                } else {
+                    switchView('list');
+                }
+            } catch (e) {
+                console.error("保存エラー: ", e);
+                closeModal('modal-gameover');
+            }
+        }
+
+        async function loadHistory() {
+            const container = document.getElementById('history-list-container');
+            container.innerHTML = '<div class="no-data">データを読み込み中...</div>';
+
+            try {
+                let gamesList = [];
+
+                if (user && db) {
+                    // クラウド環境：Firestoreから取得
+                    const gamesRef = collection(db, 'artifacts', appId, 'users', user.uid, 'games');
+                    const snapshot = await getDocs(gamesRef);
+                    snapshot.forEach(doc => {
+                        let data = doc.data();
+                        // 読み込み時に文字列から配列に戻す
+                        if (typeof data.frames === 'string') {
+                            try { data.frames = JSON.parse(data.frames); } catch(e) {}
+                        }
+                        gamesList.push({ id: doc.id, ...data });
+                    });
+                } else {
+                    // ローカル環境：インメモリから取得
+                    gamesList = [...inMemoryGames];
+                }
+
+                // JavaScriptメモリ内で降順ソート (最新順)
+                gamesList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                if (gamesList.length === 0) {
+                    const msg = (user && db) ? '保存された履歴はありません。' : '履歴はありません。（ローカル動作中）';
+                    container.innerHTML = `<div class="no-data">${msg}</div>`;
+                    updateAverages(gamesList);
+                    return;
+                }
+
+                cachedGamesList = gamesList;
+                container.innerHTML = '';
+                gamesList.forEach(game => {
+                    const dateStr = new Date(game.createdAt || game.updatedAt || Date.now()).toLocaleString('ja-JP', {
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+
+                    const scoreboardHtml = generateScoreboardHtml(game.frames || []);
+                    const isWarning = game.totalScore < targetScore;
+                    const cardClass = isWarning ? 'history-card is-warning' : 'history-card';
+
+                    const card = document.createElement('div');
+                    card.className = cardClass;
+                    card.innerHTML = `
+                        <div class="history-header">
+                            <div class="history-info">
+                                <span class="history-date">${dateStr}</span>
+                            </div>
+                            <div class="history-metrics">
+                                <div class="metric" style="color:var(--success-color);" title="Shoot Rate">SHOOT: ${game.shootRate || 0}%</div>
+                                <div class="metric" title="High Run">HIGHRUN: ${game.highRun || 0}</div>
+                                <div class="metric" style="color:var(--accent-color);" title="Class">CLASS: ${game.playerClass || getClassName(game.totalScore)}</div>
+                            </div>
+                        </div>
+                        <div class="history-scoreboard-container">
+                            ${scoreboardHtml}
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn-small btn-edit" onclick="editGame('${game.id}')">編集</button>
+                            <button class="btn-small btn-delete" onclick="confirmDelete('${game.id}')">削除</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                updateAverages(gamesList);
+
+            } catch (e) {
+                console.error("履歴取得エラー:", e);
+                container.innerHTML = '<div class="no-data">履歴の取得に失敗しました。</div>';
+            }
+        }
+
+        function updateAverages(gamesList) {
+            if (gamesList.length === 0) {
+                document.getElementById('avg-score').textContent = '0';
+                document.getElementById('avg-rate').textContent = '0.0%';
+                document.getElementById('avg-class').textContent = '-';
+                return;
+            }
+            let sumScore = 0;
+            let sumHits = 0;
+            let sumAttempts = 0;
+
+            gamesList.forEach(g => {
+                sumScore += (g.totalScore || 0);
+                if (g.hits !== undefined && g.misses !== undefined) {
+                    sumHits += g.hits;
+                    sumAttempts += (g.hits + g.misses);
+                }
+            });
+
+            const avgScore = Math.round(sumScore / gamesList.length);
+            const avgRate = sumAttempts > 0 ? ((sumHits / sumAttempts) * 100).toFixed(1) : 0.0;
+            const avgClass = getClassName(avgScore);
+
+            document.getElementById('avg-score').textContent = avgScore;
+            document.getElementById('avg-rate').textContent = avgRate + '%';
+            document.getElementById('avg-class').textContent = avgClass;
+        }
+
+        function editGame(id) {
+            const game = cachedGamesList.find(g => g.id === id);
+            if (!game) return;
+
+            frames = JSON.parse(JSON.stringify(game.frames));
+            editingGameId = id;
+            recalcCurrentFrame();
+            switchView('game');
+        }
+
+        function recalcCurrentFrame() {
+            isGameFinished = false;
+            currentFrame = 0;
+            for(let i=0; i<10; i++) {
+                let rolls = frames[i];
+                if(rolls.length === 0) {
+                    currentFrame = i;
+                    break;
+                }
+                if(i < 9) {
+                    if(rolls.length === 2 || rolls[0] === 10) {
+                        currentFrame = i + 1;
+                    } else {
+                        currentFrame = i;
+                        break;
+                    }
+                } else {
+                    if(rolls.length === 3 || (rolls.length === 2 && rolls[0]+rolls[1] < 10)) {
+                        currentFrame = 10;
+                        isGameFinished = true;
+                    } else {
+                        currentFrame = 10;
+                    }
+                }
+            }
+            render();
+        }
+
+        function confirmDelete(id) {
+            gameToDeleteId = id;
+            openModal('modal-delete');
+        }
+
+        async function executeDelete() {
+            if (!gameToDeleteId) {
+                closeModal('modal-delete');
+                return;
+            }
+            try {
+                if (user && db) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'games', gameToDeleteId);
+                    await deleteDoc(docRef);
+                } else {
+                    inMemoryGames = inMemoryGames.filter(g => g.id !== gameToDeleteId);
+                }
+                closeModal('modal-delete');
+                gameToDeleteId = null;
+                loadHistory();
+            } catch (e) {
+                console.error("削除エラー:", e);
+                closeModal('modal-delete');
+            }
+        }
+
+        function generateScoreboardHtml(framesData) {
+            const scores = calcRunningScores(framesData);
+            let html = '<div class="scoreboard">';
+
+            for (let i = 0; i < 10; i++) {
+                let frameClass = 'frame';
+                if (i === 9) frameClass += ' frame-10';
+
+                let shotsHtml = '';
+                if (i < 9) {
+                    let m0 = getMark(i, 0, framesData[i]);
+                    let m1 = getMark(i, 1, framesData[i]);
+                    shotsHtml = `<div class="shot">${m0}</div><div class="shot">${m1}</div>`;
+                } else {
+                    let m0 = getMark(i, 0, framesData[i]);
+                    let m1 = getMark(i, 1, framesData[i]);
+                    let m2 = getMark(i, 2, framesData[i]);
+                    shotsHtml = `<div class="shot">${m0}</div><div class="shot">${m1}</div><div class="shot">${m2}</div>`;
+                }
+
+                let scoreStr = scores[i] !== undefined ? scores[i] : '';
+
+                html += `
+                    <div class="${frameClass}">
+                        <div class="frame-header">${i + 1}</div>
+                        <div class="shots">${shotsHtml}</div>
+                        <div class="score">${scoreStr}</div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // 起動
+        initApp();
+    </script>
+</body>
+</html>
