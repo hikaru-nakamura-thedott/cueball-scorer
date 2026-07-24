@@ -169,7 +169,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
+            gap: 5px;
             margin-bottom: 20px;
             max-width: 400px;
             margin-left: auto;
@@ -192,6 +192,20 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
+        .pin-gutter {
+            background-color: white;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 1.4em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            touch-action: manipulation;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+            width: 100px !important;
+        }
+
         .pin-btn:active:not(:disabled) {
             background-color: var(--accent-color);
             color: white;
@@ -211,7 +225,7 @@
         .action-buttons {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 30px;
         }
 
         .action-btn {
@@ -523,8 +537,9 @@
             </div>
 
             <div class="action-buttons">
-                <button id="btn-undo" class="action-btn btn-undo">← Undo</button>
                 <button id="btn-reset" class="action-btn btn-reset">✖ Reset</button>
+                <button id="btn-undo" class="action-btn btn-undo">← Undo</button>
+                <button id="pin-btn-0" class="pin-gutter">G</button>
             </div>
         </div>
     </div>
@@ -731,11 +746,14 @@
             document.getElementById(id).classList.remove('active');
         }
 
+        const gutterBtn = document.getElementById('pin-btn-0');
+        gutterBtn.addEventListener('click', () => handleShot(0));
+
         // --- Render UI ---
         function createPinButtons() {
             const container = document.getElementById('pin-buttons');
             container.innerHTML = '';
-            for (let i = 0; i <= 10; i++) {
+            for (let i = 1; i <= 10; i++) {
                 const btn = document.createElement('button');
                 btn.className = 'pin-btn';
                 btn.id = `pin-btn-${i}`;
