@@ -145,12 +145,17 @@
         /* スコアボード上のステータス表示 */
         .stats-display-top {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             width: 100%;
             max-width: 900px;
             margin-bottom: 10px;
             font-weight: bold;
             color: var(--primary-color);
+            gap:10px;
+        }
+
+        #display-rate{
+            color: var(--success-color);
         }
 
         /* コントロールパネル */
@@ -460,21 +465,21 @@
             }
 
             /* 履歴画面のスコアシートを縮小して1行で収める */
-            .history-scoreboard-container .scoreboard {
+            .scoreboard {
                 grid-template-columns: repeat(10, 1fr) !important;
                 font-size: 0.7em;
             }
-            .history-scoreboard-container .frame-header {
+            .frame-header {
                 padding: 2px 0;
                 font-size: 0.75em;
             }
-            .history-scoreboard-container .shots {
+            .shots {
                 height: 22px;
             }
-            .history-scoreboard-container .shot {
+            .shot {
                 font-size: 0.85em;
             }
-            .history-scoreboard-container .score {
+            .score {
                 height: 25px;
                 font-size: 0.9em;
             }
@@ -518,8 +523,8 @@
             </div>
 
             <div class="action-buttons">
-                <button id="btn-undo" class="action-btn btn-undo">⟲ 戻る</button>
-                <button id="btn-reset" class="action-btn btn-reset">✖ リセット</button>
+                <button id="btn-undo" class="action-btn btn-undo">← Undo</button>
+                <button id="btn-reset" class="action-btn btn-reset">✖ Reset</button>
             </div>
         </div>
     </div>
