@@ -122,8 +122,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1em;
-            font-weight: bold;
+            font-size: 1.5em;
+            font-weight: normal;
+            color: #555555;
             border-left: 1px solid var(--border-color);
             box-sizing: border-box;
         }
@@ -135,8 +136,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3em;
-            font-weight: bold;
+            font-size: 1.5em;
+            font-weight: normal;
+            color: #555555;
         }
 
         .active-frame { background-color: var(--highlight-bg); }
@@ -251,13 +253,13 @@
             max-width: 600px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 10px;
         }
 
         .history-card {
             background: white;
             border-radius: 8px;
-            padding: 15px;
+            padding: 5px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
             display: flex;
             flex-direction: column;
@@ -265,8 +267,7 @@
         }
 
         .history-card.is-warning {
-            background-color: #fff5f5;
-            border: 2px solid var(--danger-color);
+            background-color: #fff0f0;
         }
 
         .history-header {
@@ -330,7 +331,7 @@
 
         .summary-dashboard {
             background: white;
-            padding: 20px;
+            padding: 10px 20px;
             border-radius: 8px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
             margin-bottom: 20px;
@@ -493,16 +494,11 @@
             .shots {
                 height: 22px;
             }
-            .shot {
-                font-size: 0.85em;
-            }
             .score {
                 height: 25px;
-                font-size: 0.9em;
             }
 
             /* コントロールボタン群のサイズ調整 */
-            .frame-10 .shot { font-size: 0.9em; }
             .pin-btn {
                 width: calc(25% - 8px);
                 max-width: 65px;
@@ -560,7 +556,10 @@
             <div class="avg-stats">
                 <div class="avg-title">AVG</div>
                 <div class="avg-metrics">
-                    <div>SCORE: <span id="avg-score">0</span> <span id="avg-class" style="color:var(--accent-color);">C</span>　　　SHOOT: <span id="avg-rate">0.0%</span></div>
+                    <div>
+                        SCORE: <span id="avg-score">0</span> <span id="avg-class" style="color:var(--accent-color);">C</span><br>
+                        SHOOT: <span id="avg-rate">0.0%</span>
+                    </div>
                 </div>
             </div>
         </div>
