@@ -94,6 +94,11 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
 
+        /* Score Sheet画面は2段（1-5 / 6-10） */
+        #view-game #scoreboard {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
         .frame {
             background-color: white;
             display: flex;
@@ -483,7 +488,7 @@
             }
 
             /* 履歴画面のスコアシートを縮小して1行で収める */
-            .scoreboard {
+            #view-list .scoreboard {
                 grid-template-columns: repeat(10, 1fr) !important;
                 font-size: 0.7em;
             }
