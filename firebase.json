@@ -11,6 +11,27 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/bowlard",
+        "type": 302
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/bowlard",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/bowlard/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/count-9",
+        "destination": "/count-9/index.html"
+      }
     ]
   }
 }
