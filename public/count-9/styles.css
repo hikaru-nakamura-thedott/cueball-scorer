@@ -3,13 +3,14 @@
 ========================================== */
 
 :root {
-    --color-primary: #1976d2;
-    --color-primary-dark: #1565c0;
-    --color-background: #f5f5f5;
+    --color-primary: #2c3e50;
+    --color-primary-dark: #34495e;
+    --color-accent: #3498db;
+    --color-background: #ecf0f1;
     --color-surface: #ffffff;
     --color-text: #333333;
     --color-subtext: #666666;
-    --color-border: #dddddd;
+    --color-border: #bdc3c7;
     --shadow-card: 0 2px 8px rgba(0,0,0,.08);
     --radius: 12px;
     --spacing-xs: 4px;
@@ -26,11 +27,16 @@
 }
 
 body {
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
     background: var(--color-background);
     color: var(--color-text);
     line-height: 1.5;
-    height: 100vh;
+    margin: 0;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
 }
 
 
@@ -39,18 +45,46 @@ body {
 ========================================== */
 
 .app-header {
-    background: var(--color-primary);
-    color: white;
+    color: var(--color-primary);
     text-align: center;
-    padding: 18px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 12px;
 }
 
 .app-header h1 {
-    font-size: 22px;
+    font-size: 1.5em;
     font-weight: bold;
+}
+
+/* ==========================================
+   Top Navigation
+========================================== */
+
+.nav-tabs {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 16px;
+}
+
+.nav-btn {
+    flex: 1;
+    padding: 12px;
+    background-color: #d5dbdb;
+    color: var(--color-primary-dark);
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.nav-btn.active {
+    background-color: var(--color-primary);
+    color: white;
 }
 
 
@@ -60,9 +94,7 @@ body {
 
 .container {
     max-width: 600px;
-    margin: 0px auto;
-    padding: var(--spacing-md);
-    padding-bottom: 90px;
+    width: 100%;
 }
 
 .screen {
@@ -80,8 +112,8 @@ body {
 
 .card {
     background: var(--color-surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     padding: var(--spacing-md);
     margin-bottom: var(--spacing-md);
 }
@@ -90,6 +122,27 @@ body {
 .card h3 {
     margin-bottom: 8px;
     font-size: 16px;
+}
+
+.screen-switch-row {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.cross-play-link {
+    display: inline-block;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-border);
+    background: #f7f9fa;
+}
+
+.cross-play-link:hover {
+    background: #eef3f6;
 }
 
 
@@ -116,7 +169,7 @@ body {
 }
 
 .badge {
-    background: var(--color-primary);
+    background: var(--color-accent);
     color: white;
     padding: 2px 6px;
     border-radius: 4px;
@@ -130,8 +183,8 @@ body {
 .primary-button {
     width: 100%;
     border: none;
-    border-radius: var(--radius);
-    background: var(--color-primary);
+    border-radius: 8px;
+    background: #27ae60;
     color: white;
     padding: 14px;
     font-size: 16px;
@@ -140,7 +193,7 @@ body {
 }
 
 .primary-button:hover {
-    background: var(--color-primary-dark);
+    background: #229954;
 }
 .small-button {
     padding: 4px 8px;
@@ -213,8 +266,8 @@ textarea:focus {
 /* 現在プレイ中のフレーム */
 
 .score-table .current-frame {
-    border: 2px solid #1976D2;
-    background: #E3F2FD;
+    border: 2px solid var(--color-accent);
+    background: #e8f6fc;
 }
 
 
@@ -300,21 +353,21 @@ textarea:focus {
 }
 
 .primary-button {
-    background: #1976D2;
+    background: #27ae60;
     color: white;
 }
 
 .primary-button:hover {
-    background: #1565C0;
+    background: #229954;
 }
 
 .secondary-button {
-    background: #757575;
+    background: var(--color-accent);
     color: white;
 }
 
 .secondary-button:hover {
-    background: #616161;
+    background: #2f83bc;
 }
 
 .history-delete-button {
@@ -386,6 +439,7 @@ textarea:focus {
     align-items: center;
     gap: 16px;
     font-size: 14px;
+    flex-wrap: wrap;
 }
 
 .history-score-table th {
@@ -401,43 +455,12 @@ textarea:focus {
 }
 
 /* ==========================================
-   Bottom Navigation
-========================================== */
-
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 70px;
-    background: white;
-    display: flex;
-    border-top: 1px solid var(--color-border);
-    z-index: 100;
-}
-
-.nav-button {
-    flex: 1;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 2em;
-}
-
-.nav-button.active {
-    background-color: var(--color-primary);
-}
-
-
-/* ==========================================
    PC
 ========================================== */
 
 @media (min-width: 768px) {
     body {
-        display: flex;
-        justify-content: center;
-        background: #eeeeee;
+        background: var(--color-background);
     }
 
     .container {

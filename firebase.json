@@ -15,17 +15,27 @@
     "redirects": [
       {
         "source": "/",
-        "destination": "/bowlard",
+        "destination": "/bowlards",
+        "type": 302
+      },
+      {
+        "source": "/bowlard",
+        "destination": "/bowlards",
+        "type": 301
+      },
+      {
+        "source": "/bowlard/**",
+        "destination": "/bowlards",
         "type": 302
       }
     ],
     "rewrites": [
       {
-        "source": "/bowlard",
+        "source": "/bowlards",
         "destination": "/index.html"
       },
       {
-        "source": "/bowlard/**",
+        "source": "/bowlards/**",
         "destination": "/index.html"
       },
       {

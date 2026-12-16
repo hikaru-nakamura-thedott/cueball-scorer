@@ -58,7 +58,7 @@ async function initializeApplication(useFirestore) {
         onGameFinished
     );
     await refresh();
-    showScreen("history");
+    showScreen("register");
 
 }
 

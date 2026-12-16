@@ -20,11 +20,16 @@
     <h1>🎱 Count Nine</h1>
   </header>
 
+  <nav class="nav-tabs">
+    <button id="nav-register" class="nav-btn">Score Sheet</button>
+    <button id="nav-history" class="nav-btn">History</button>
+  </nav>
+
   <main class="container">
     <!-- ===================================== -->
     <!-- Register -->
     <!-- ===================================== -->
-    <section id="register-screen" class="screen hidden">
+  <section id="register-screen" class="screen">
 
       <!-- スコアシート -->
       <div class="card">
@@ -79,12 +84,16 @@
 
       </div>
 
+      <div class="screen-switch-row">
+        <a class="cross-play-link" href="/bowlards">Play Bowlards</a>
+      </div>
+
     </section>
 
     <!-- ===================================== -->
     <!-- History -->
     <!-- ===================================== -->
-    <section id="history-screen" class="screen">
+  <section id="history-screen" class="screen hidden">
       <!-- 目標スコア & スコアサマリー -->
       <div class="card history-summary-card">
         <div class="target-score-row">
@@ -114,11 +123,6 @@
 
     </section>
   </main>
-
-  <nav class="bottom-nav">
-    <button id="nav-history" class="nav-button">📋</button>
-    <button id="nav-register" class="nav-button">🎱</button>
-  </nav>
 
   <script type="module" src="js/app.js"></script>
 
