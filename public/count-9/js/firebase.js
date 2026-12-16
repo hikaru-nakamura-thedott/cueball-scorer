@@ -16,12 +16,13 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth
 */
 const APP_ID = "count9-scorer-app";
 const firebaseConfig = {
-    apiKey: "AIzaSyDkwHSam9AYjgxXqmbzZa63KAr2eY5W_28",
-    authDomain: "bowlards-scorer-a18b6.firebaseapp.com",
-    projectId: "bowlards-scorer-a18b6",
-    storageBucket: "bowlards-scorer-a18b6.firebasestorage.app",
-    messagingSenderId: "790236085684",
-    appId: "1:790236085684:web:2fe09c220c44fbd396c6e1"
+    apiKey: "AIzaSyC5d8CAhB0_N2XenQlMuxctjaYueBDiuv0",
+    authDomain: "cueball-scorer.firebaseapp.com",
+    projectId: "cueball-scorer",
+    storageBucket: "cueball-scorer.firebasestorage.app",
+    messagingSenderId: "501459684459",
+    appId: "1:501459684459:web:307329cbb788b0b780f52e",
+    measurementId: "G-1657CWMX1L"
 };
 
 

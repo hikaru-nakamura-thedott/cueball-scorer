@@ -34,6 +34,6 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
         run: |
           firebase deploy \
-            --project bowlards-scorer-a18b6 \
+            --project cueball-scorer \
             --only hosting,firestore:rules,storage \
             --non-interactive
