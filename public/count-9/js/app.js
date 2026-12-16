@@ -28,6 +28,15 @@ const historyList = document.getElementById("history-list");
 const targetScoreInput = document.getElementById("target-score");
 const saveTargetScoreButton = document.getElementById("save-target-score");
 
+const resultModal = document.getElementById("modal-result");
+const modalFinalScore = document.getElementById("modal-final-score");
+const modalFinalClass = document.getElementById("modal-final-class");
+const modalFinalAverage = document.getElementById("modal-final-average");
+const btnResultContinue = document.getElementById("btn-result-continue");
+const btnResultHistory = document.getElementById("btn-result-history");
+
+let pendingResult = null;
+
 // ==========================================
 // 初期化
 // ==========================================
@@ -97,6 +106,14 @@ function bindEvents() {
         }
     });
 
+    btnResultContinue.addEventListener("click", async () => {
+        await savePendingResultAndNavigate("register");
+    });
+
+    btnResultHistory.addEventListener("click", async () => {
+        await savePendingResultAndNavigate("history");
+    });
+
 }
 
 // ==========================================
@@ -105,24 +122,56 @@ function bindEvents() {
 
 async function onGameFinished(event) {
     const game = event.detail;
-    const score = {
+    pendingResult = {
         frames: [...game.frames],
         totalScore: game.totalScore,
         averageScore: game.totalScore / 10,
         memo: document.getElementById("memo").value.trim(),
         createdAt: new Date().toISOString()
     };
+
+    openResultModal(pendingResult);
+}
+
+function openResultModal(score) {
+    modalFinalScore.textContent = score.totalScore;
+    modalFinalClass.textContent = getScoreClass(score.totalScore);
+    modalFinalAverage.textContent = Number(score.averageScore).toFixed(1);
+
+    resultModal.classList.add("active");
+    resultModal.setAttribute("aria-hidden", "false");
+}
+
+function closeResultModal() {
+    resultModal.classList.remove("active");
+    resultModal.setAttribute("aria-hidden", "true");
+}
+
+async function savePendingResultAndNavigate(screenName) {
+    if (!pendingResult) {
+        closeResultModal();
+        return;
+    }
+
     try {
-        await repository.saveScore(score);
-        alert("保存しました。");
+        await repository.saveScore(pendingResult);
+        pendingResult = null;
+        closeResultModal();
+
+        document.getElementById("memo").value = "";
         startGame();
         await refresh();
-        showScreen("history");
+
+        if (screenName === "history") {
+            showScreen("history");
+            return;
+        }
+
+        showScreen("register");
     } catch (error) {
         console.error(error);
         alert("保存に失敗しました。");
     }
-
 }
 
 // ==========================================

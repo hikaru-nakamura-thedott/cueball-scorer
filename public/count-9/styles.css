@@ -303,33 +303,67 @@ textarea:focus {
    ボタン
 ========================================== */
 .history-summary-card {
-    padding: 8px;
-    margin-bottom: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--color-border);
 }
 
 .history-summary-row,
 .target-score-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    margin-bottom: 4px;
+    gap: 12px;
+    font-size: 1rem;
+    margin-bottom: 8px;
 }
 
 .target-score-row label {
     white-space: nowrap;
+    font-weight: 700;
+    color: var(--color-primary-dark);
 }
 
 .target-score-row input {
-    padding: 4px;
-    font-size: 12px;
-    width: 60px;
+    padding: 6px 8px;
+    font-size: 1rem;
+    width: 84px;
+    text-align: center;
 }
 
 .target-score-row button {
-    padding: 4px 8px;
-    font-size: 12px;
+    padding: 6px 10px;
+    font-size: 0.95rem;
     width: auto;
+}
+
+.history-summary-row {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 0;
+}
+
+.summary-item {
+    gap: 6px;
+}
+
+.summary-label {
+    font-size: 0.95rem;
+    color: var(--color-subtext);
+    font-weight: 700;
+}
+
+.summary-item strong {
+    font-size: 1.15rem;
+    color: var(--color-primary);
+}
+
+.badge {
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    min-width: 2.2em;
+    text-align: center;
 }
 
 .game-buttons {
@@ -396,13 +430,13 @@ textarea:focus {
 
 .history-date {
     color: #666;
-    font-size: 0.9rem;
+    font-size: 1.05rem;
     white-space: nowrap;
 }
 
 .history-score {
     font-weight: bold;
-    font-size: 0.9em;
+    font-size: 1.15rem;
 }
 
 .history-class {
@@ -413,7 +447,7 @@ textarea:focus {
 
 .history-average {
     color: #666;
-    font-size: 0.9em;
+    font-size: 1.05rem;
 }
 
 .history-memo {
@@ -430,7 +464,7 @@ textarea:focus {
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 8px;
-    padding: 8px;
+    padding: 12px;
     margin-bottom: 8px;
 }
 
@@ -438,20 +472,86 @@ textarea:focus {
     display: flex;
     align-items: center;
     gap: 16px;
-    font-size: 14px;
+    font-size: 1rem;
     flex-wrap: wrap;
 }
 
 .history-score-table th {
     font-weight: normal !important;
-    font-size: 10px !important;
-    padding: 2px 0;
+    font-size: 12px !important;
+    padding: 4px 0;
 }
 
 .history-score-table td {
-    font-size: 12px !important;
-    height: 1.5em;
-    padding: 2px 0;
+    font-size: 18px !important;
+    height: 2em;
+    padding: 4px 0;
+}
+
+/* ==========================================
+   Result Modal
+========================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 1000;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    width: min(420px, 92vw);
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    margin-bottom: 12px;
+}
+
+.modal-content h2 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    text-align: center;
+}
+
+.modal-score-display {
+    background: #f3f6f8;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+
+.modal-score-display p {
+    margin: 4px 0;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+#modal-final-score {
+    color: var(--color-accent);
+    font-size: 1.35rem;
+}
+
+#modal-final-class {
+    color: var(--color-primary);
+}
+
+#modal-final-average {
+    color: #27ae60;
+}
+
+.modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 /* ==========================================
@@ -492,13 +592,17 @@ textarea:focus {
     }
 
     .history-date {
-        font-size: 0.7em;
+        font-size: 0.85rem;
     }
     .history-score {
-        font-size: 0.8em;
+        font-size: 1rem;
     }
     .history-average {
-        font-size: 0.7em;
+        font-size: 0.9rem;
+    }
+
+    .history-score-table td {
+        font-size: 15px !important;
     }
 }
 

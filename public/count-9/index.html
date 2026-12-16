@@ -126,6 +126,22 @@
 
   <script type="module" src="js/app.js"></script>
 
+  <!-- ゲーム終了リザルト -->
+  <div id="modal-result" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content">
+      <h2>ゲーム終了！</h2>
+      <div class="modal-score-display">
+        <p>SCORE: <span id="modal-final-score">0</span></p>
+        <p>CLASS: <span id="modal-final-class">C</span></p>
+        <p>AVG: <span id="modal-final-average">0.0</span></p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-result-continue" class="primary-button">次のゲーム</button>
+        <button id="btn-result-history" class="secondary-button">履歴へ</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 
 </html>
