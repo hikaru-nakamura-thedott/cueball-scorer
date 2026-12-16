@@ -1,0 +1,511 @@
+/* ==========================================
+   Base
+========================================== */
+
+:root {
+    --color-primary: #2c3e50;
+    --color-primary-dark: #34495e;
+    --color-accent: #3498db;
+    --color-background: #ecf0f1;
+    --color-surface: #ffffff;
+    --color-text: #333333;
+    --color-subtext: #666666;
+    --color-border: #bdc3c7;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.08);
+    --radius: 12px;
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.5;
+    margin: 0;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ==========================================
+   Header
+========================================== */
+
+.app-header {
+    color: var(--color-primary);
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 12px;
+}
+
+.app-header h1 {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+/* ==========================================
+   Top Navigation
+========================================== */
+
+.nav-tabs {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 16px;
+}
+
+.nav-btn {
+    flex: 1;
+    padding: 12px;
+    background-color: #d5dbdb;
+    color: var(--color-primary-dark);
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.nav-btn.active {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+
+/* ==========================================
+   Layout
+========================================== */
+
+.container {
+    max-width: 600px;
+    width: 100%;
+}
+
+.screen {
+    display: block;
+}
+
+.hidden {
+    display: none;
+}
+
+
+/* ==========================================
+   Card
+========================================== */
+
+.card {
+    background: var(--color-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.card h2,
+.card h3 {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.screen-switch-row {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.cross-play-link {
+    display: inline-block;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-border);
+    background: #f7f9fa;
+}
+
+.cross-play-link:hover {
+    background: #eef3f6;
+}
+
+
+/* ==========================================
+   Summary
+========================================== */
+
+.score {
+    font-size: 42px;
+    font-weight: bold;
+    color: var(--color-primary);
+    text-align: center;
+}
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.summary-item strong {
+    font-size: 14px;
+    color: var(--color-primary);
+}
+
+.badge {
+    background: var(--color-accent);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+
+/* ==========================================
+   Button
+========================================== */
+
+.primary-button {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #27ae60;
+    color: white;
+    padding: 14px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.primary-button:hover {
+    background: #229954;
+}
+.small-button {
+    padding: 4px 8px;
+    width: auto;
+    font-size: 12px;
+    margin: 0;
+}
+
+
+/* ==========================================
+   Form
+========================================== */
+
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    font-size: 16px;
+    background: white;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* ==========================================
+   スコアシート
+========================================== */
+
+.score-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.score-table th,
+.score-table td {
+    border: 1px solid #d0d7de;
+    width: 10%;
+    text-align: center;
+}
+
+.score-table th {
+    background: #f5f5f5;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.score-table td {
+    height: 2em;
+    font-size: 1.2rem;
+    font-weight: bold;
+    background: #ffffff;
+}
+
+/* 現在プレイ中のフレーム */
+
+.score-table .current-frame {
+    border: 2px solid var(--color-accent);
+    background: #e8f6fc;
+}
+
+
+/* ==========================================
+   現在の状態
+========================================== */
+
+.current-status {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.status-item {
+    text-align: center;
+}
+
+.status-item span {
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.status-item strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.8rem;
+}
+
+
+/* ==========================================
+   ボタン
+========================================== */
+.history-summary-card {
+    padding: 8px;
+    margin-bottom: 8px;
+}
+
+.history-summary-row,
+.target-score-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.target-score-row label {
+    white-space: nowrap;
+}
+
+.target-score-row input {
+    padding: 4px;
+    font-size: 12px;
+    width: 60px;
+}
+
+.target-score-row button {
+    padding: 4px 8px;
+    font-size: 12px;
+    width: auto;
+}
+
+.game-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.game-buttons button {
+    flex: 1;
+}
+
+.primary-button,
+.secondary-button {
+    border: none;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: #27ae60;
+    color: white;
+}
+
+.primary-button:hover {
+    background: #229954;
+}
+
+.secondary-button {
+    background: var(--color-accent);
+    color: white;
+}
+
+.secondary-button:hover {
+    background: #2f83bc;
+}
+
+.history-delete-button {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.history-delete-button:hover {
+    background: #eeeeee;
+}
+
+
+/* ==========================================
+   History
+========================================== */
+
+.history-card {
+    margin-bottom: 16px;
+}
+
+.history-date {
+    color: #666;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.history-score {
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+.history-class {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1976d2;
+}
+
+.history-average {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.history-memo {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.history-item {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 8px;
+}
+
+.history-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+.history-score-table th {
+    font-weight: normal !important;
+    font-size: 10px !important;
+    padding: 2px 0;
+}
+
+.history-score-table td {
+    font-size: 12px !important;
+    height: 1.5em;
+    padding: 2px 0;
+}
+
+/* ==========================================
+   PC
+========================================== */
+
+@media (min-width: 768px) {
+    body {
+        background: var(--color-background);
+    }
+
+    .container {
+        width: 600px;
+    }
+
+
+    .score-table th,
+    .score-table td {
+        padding: 10px 0;
+        font-size: 0.9rem;
+    }
+
+    .status-item strong {
+        font-size: 1.5rem;
+    }
+}
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media (max-width: 480px) {
+    .history-item {
+        overflow-x: auto;
+        padding: 6px;
+        padding-top: 0px;
+        margin-bottom: 5px
+    }
+
+    .history-date {
+        font-size: 0.7em;
+    }
+    .history-score {
+        font-size: 0.8em;
+    }
+    .history-average {
+        font-size: 0.7em;
+    }
+}
+
+/* ==========================================
+   未達スコアの強調表示
+========================================== */
+.is-below-target {
+    color: #e53935; /* 赤文字 */
+    font-weight: bold;
+}

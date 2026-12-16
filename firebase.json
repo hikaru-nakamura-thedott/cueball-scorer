@@ -1,0 +1,47 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/bowlards",
+        "type": 302
+      },
+      {
+        "source": "/bowlard",
+        "destination": "/bowlards",
+        "type": 301
+      },
+      {
+        "source": "/bowlard/**",
+        "destination": "/bowlards",
+        "type": 302
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/bowlards",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/bowlards/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/count-9",
+        "destination": "/count-9/index.html"
+      }
+    ]
+  }
+}

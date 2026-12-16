@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Count Nine Score</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <header class="app-header">
+    <h1>🎱 Count Nine</h1>
+  </header>
+
+  <nav class="nav-tabs">
+    <button id="nav-register" class="nav-btn">Score Sheet</button>
+    <button id="nav-history" class="nav-btn">History</button>
+  </nav>
+
+  <main class="container">
+    <!-- ===================================== -->
+    <!-- Register -->
+    <!-- ===================================== -->
+  <section id="register-screen" class="screen">
+
+      <!-- スコアシート -->
+      <div class="card">
+
+        <h2>Score Sheet</h2>
+
+        <table
+          id="current-score-table"
+          class="score-table">
+        </table>
+
+      </div>
+
+      <!-- 現在の状態 -->
+      <div class="card current-status">
+
+        <div class="status-item">
+          <span>Total Score</span>
+          <strong id="current-score">0</strong>
+        </div>
+
+        <div class="status-item">
+          <span>Frame Score</span>
+          <strong id="frame-score">0</strong>
+        </div>
+
+      </div>
+
+      <!-- 操作ボタン -->
+      <div class="game-buttons">
+        <button type="button" id="btn-undo-frame" class="secondary-button">
+          ⬅️
+        </button>
+        <button type="button" id="btn-miss" class="secondary-button">
+          MISS
+        </button>
+        <button type="button" id="btn-runout" class="primary-button">
+          RUN OUT
+        </button>
+      </div>
+
+      <!-- ゲーム終了後に保存 -->
+      <div class="form-group">
+
+        <label for="memo">メモ</label>
+
+        <textarea
+          id="memo"
+          rows="4"
+          maxlength="500"
+          placeholder="メモ"></textarea>
+
+      </div>
+
+      <div class="screen-switch-row">
+        <a class="cross-play-link" href="/bowlards">Play Bowlards</a>
+      </div>
+
+    </section>
+
+    <!-- ===================================== -->
+    <!-- History -->
+    <!-- ===================================== -->
+  <section id="history-screen" class="screen hidden">
+      <!-- 目標スコア & スコアサマリー -->
+      <div class="card history-summary-card">
+        <div class="target-score-row">
+          <label for="target-score">目標スコア</label>
+          <input id="target-score" type="number" min="0" max="90" placeholder="80">
+          <button id="save-target-score" class="primary-button small-button">💾</button>
+        </div>
+
+        <div class="history-summary-row">
+          <div class="summary-item">
+            <span class="summary-label">Best:</span>
+            <strong id="best-score-value">--</strong>
+            <span id="best-score-class" class="badge">--</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Avg:</span>
+            <strong id="average-score-value">--</strong>
+            <span id="average-score-class" class="badge">--</span>
+          </div>
+        </div>
+        </div>
+
+      <!-- 履歴一覧 -->
+      <div id="history-list">
+        <!-- JavaScriptで生成 -->
+      </div>
+
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>
